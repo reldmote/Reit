@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Code Studio - Ripor</title>
+  <style>
+    :root {
+      --bg-color: #f4f7f6;
+      --surface-color: #ffffff;
+      --text-color: #1e293b;
+      --muted-color: #64748b;
+      --border-color: #e2e8f0;
+      --accent-color: #007bff;
+      --accent-hover: #0056b3;
+      --post-color: #ffffff;
+      --post-inner-color: #f8fafc;
+      --post-text-color: #1e293b;
+      --coding-font: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sidebar-width: 220px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: var(--bg-color); color: var(--text-color); min-height: 100vh; }
+
+    #offline-blocker {
+      position: fixed; inset: 0; z-index: 99999; background: #0b1120; color: #f8fafc;
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 2rem; user-select: none;
+    }
+    #offline-blocker.active { display: flex; }
+    .offline-card { max-width: 440px; width: 100%; background: #111827; border: 1px solid #334155; border-radius: 14px; padding: 2rem 1.5rem; }
+    .offline-title { font-size: 1.35rem; font-weight: 800; margin-bottom: 0.6rem; color: #f87171; }
+    .offline-desc { font-size: 0.95rem; color: #cbd5e1; line-height: 1.55; margin-bottom: 1rem; }
+    .offline-status {
+      display: inline-block; font-family: var(--coding-font); font-size: 0.8rem;
+      padding: 0.35rem 0.75rem; border-radius: 999px;
+      background: rgba(248, 113, 113, 0.15); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.35);
+    }
+
+    header {
+      background-color: var(--surface-color); border-bottom: 1px solid var(--border-color);
+      padding: 0.9rem 1.25rem; display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 30; gap: 0.5rem;
+    }
+    .header-left { display: flex; align-items: center; gap: 0.75rem; }
+    .menu-toggle {
+      background: var(--post-inner-color); color: var(--text-color); border: 1px solid var(--border-color);
+      border-radius: 6px; padding: 0.45rem 0.7rem; font-size: 1rem; font-weight: 700; cursor: pointer;
+    }
+    .brand { font-size: 1.2rem; font-weight: 800; color: var(--accent-color); text-decoration: none; }
+    .account-bar { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+    .account-badge { background-color: #eef4ff; color: #1e40af; padding: 0.4rem 0.75rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+
+    .btn { padding: 0.55rem 1rem; border: none; border-radius: 6px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+    .btn-primary { background-color: var(--accent-color); color: #ffffff; }
+    .btn-run { background-color: #16a34a; color: #ffffff; }
+    .btn-secondary { background-color: var(--post-inner-color); color: var(--text-color); border: 1px solid var(--border-color); }
+    .btn-logout { background-color: #fee2e2; color: #b91c1c; }
+
+    .layout { display: flex; min-height: calc(100vh - 58px); }
+    .sidebar {
+      width: var(--sidebar-width); background-color: var(--surface-color); border-right: 1px solid var(--border-color);
+      padding: 1rem 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; flex-shrink: 0;
+    }
+    .sidebar.collapsed { display: none; }
+    .nav-btn {
+      display: flex; align-items: center; gap: 0.6rem; width: 100%; padding: 0.7rem 0.9rem;
+      border-radius: 8px; text-decoration: none; color: var(--text-color); font-weight: 600; font-size: 0.95rem;
+    }
+    .nav-btn.active { background-color: var(--accent-color); color: #ffffff; }
+
+    .container { max-width: 860px; width: 100%; margin: 2rem auto; padding: 0 1rem; flex: 1; }
+    .card {
+      background: var(--post-color); color: var(--post-text-color); border: 1px solid var(--border-color);
+      border-radius: 10px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06); margin-bottom: 1.5rem;
+    }
+    .card h2 { font-size: 1.15rem; margin-bottom: 0.85rem; }
+
+    .row-controls { display: flex; gap: 0.6rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
+    .input-field, .select-field {
+      padding: 0.55rem 0.75rem; border: 1px solid var(--border-color); background: var(--post-inner-color);
+      color: var(--post-text-color); border-radius: 6px; font-size: 0.92rem; outline: none;
+    }
+    .input-field { flex: 1; min-width: 200px; }
+
+    .code-editor {
+      width: 100%; min-height: 200px; padding: 0.85rem; border-radius: 8px; border: 1px solid #333333;
+      background: #1e1e1e; color: #d4d4d4; font-family: var(--coding-font); font-size: 0.92rem;
+      line-height: 1.55; resize: vertical; outline: none; margin-bottom: 0.85rem;
+    }
+
+    .vscode-block {
+      background: #1e1e1e; color: #d4d4d4; border: 1px solid #333333; font-family: var(--coding-font);
+      font-size: 0.86rem; line-height: 1.55; padding: 0.85rem; border-radius: 8px;
+      overflow-x: auto; white-space: pre-wrap; margin: 0.6rem 0;
+    }
+    .vsc-kw { color: #569cd6; }
+    .vsc-ctrl { color: #c586c0; }
+    .vsc-str { color: #ce9178; }
+    .vsc-num { color: #b5cea8; }
+    .vsc-cmt { color: #6a9955; font-style: italic; }
+    .vsc-fn { color: #dcdcaa; }
+
+    .action-bar { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    .sandbox-box {
+      margin-top: 1rem; background: #1e1e1e; color: #4ec9b0; border: 1px solid #333333;
+      border-radius: 8px; padding: 0.85rem; font-family: var(--coding-font); font-size: 0.85rem;
+      white-space: pre-wrap; min-height: 70px;
+    }
+
+    .rpi-share-box {
+      margin-top: 0.85rem; background: #0f172a; color: #e2e8f0; border-radius: 8px;
+      padding: 0.85rem; font-family: var(--coding-font); font-size: 0.82rem; word-break: break-all;
+      display: none;
+    }
+
+    .snippet-card {
+      background: var(--post-color); color: var(--post-text-color); border: 1px solid var(--border-color);
+      border-radius: 10px; padding: 1.15rem 1.35rem; margin-bottom: 1rem;
+    }
+    .snippet-header { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
+    .snippet-title { font-weight: 700; font-size: 1rem; }
+    .lang-pill { font-family: var(--coding-font); font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 999px; background: #252526; color: #9cdcfe; }
+    .snippet-meta { font-size: 0.82rem; color: var(--muted-color); margin-bottom: 0.5rem; }
+    .empty-state { text-align: center; color: var(--muted-color); padding: 1.5rem; }
+  </style>
+</head>
+
+<body>
+  <div id="offline-blocker">
+    <div class="offline-card">
+      <div class="offline-title">No Internet Connection</div>
+      <p class="offline-desc">Ripor requires an active internet connection. This screen will stay locked until your connection returns.</p>
+      <div class="offline-status">OFFLINE · WAITING FOR NETWORK</div>
+    </div>
+  </div>
+
+  <header>
+    <div class="header-left">
+      <button id="menu-toggle" class="menu-toggle" type="button">&#9776;</button>
+      <a href="index.html" class="brand">Ripor</a>
+    </div>
+    <div class="account-bar">
+      <div id="user-email" class="account-badge">Checking account...</div>
+      <button id="logout-btn" class="btn btn-logout" type="button">Sign Out</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <a href="code.html" class="nav-btn active">Code</a>
+      <a href="settings.html" class="nav-btn">Settings</a>
+      <a href="index.html" class="nav-btn">Home</a>
+    </aside>
+
+    <main class="container">
+      <section class="card">
+        <h2>Create, Test &amp; Share Code (CODE-RPI)</h2>
+        <form id="code-form">
+          <div class="row-controls">
+            <input id="code-title" class="input-field" type="text" placeholder="Code title" maxlength="80" required>
+            <select id="code-lang" class="select-field">
+              <option value="javascript">JavaScript</option>
+              <option value="html">HTML</option>
+              <option value="css">CSS</option>
+              <option value="bytebeat">Bytebeat</option>
+            </select>
+          </div>
+          <textarea id="code-editor" class="code-editor" placeholder="console.log('Ripor CODE-RPI');" required></textarea>
+          <div class="action-bar">
+            <button id="test-code-btn" class="btn btn-run" type="button">Test Code</button>
+            <button id="gen-code-rpi-btn" class="btn btn-secondary" type="button">Generate CODE-RPI</button>
+            <button id="share-code-btn" class="btn btn-primary" type="submit">Share Code</button>
+          </div>
+        </form>
+        <div id="test-output" class="sandbox-box">Test runner ready.</div>
+        <div id="code-rpi-output" class="rpi-share-box"></div>
+      </section>
+
+      <section class="card">
+        <h2>Install RPI</h2>
+        <div class="row-controls">
+          <input id="install-rpi-input" class="input-field" type="text" placeholder="Paste CODE-RPI or SET-RPI key/token">
+          <button id="install-rpi-btn" class="btn btn-primary" type="button">Install RPI</button>
+        </div>
+        <div id="install-rpi-status" style="font-size: 0.88rem; color: #16a34a; font-weight: 600;"></div>
+      </section>
+
+      <section class="card">
+        <h2>Shared Codes</h2>
+        <div id="snippets-list"><div class="empty-state">Loading shared codes...</div></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import {
+      getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+    import {
+  RPI_SETTINGS_STORAGE_KEY,
+  createRpiPackage,
+  decodeRpiFromTokenOrRegistry,
+  derivePasswordFromBackupRpi,
+  formatShareableRpi
+} from "./ripor-rpi.js";
+
+
+    const offlineBlocker = document.getElementById("offline-blocker");
+    const syncOffline = () => offlineBlocker.classList.toggle("active", !navigator.onLine);
+    syncOffline();
+    window.addEventListener("offline", syncOffline);
+    window.addEventListener("online", syncOffline);
+
+    try {
+      const s = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || "{}");
+      if (s.codingFont) document.documentElement.style.setProperty("--coding-font", s.codingFont);
+    } catch (_) {}
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function highlightVSCode(codeText) {
+      const controlWords = "if|else|for|while|do|switch|case|break|continue|return|try|catch|finally|throw|await|import|from|export|default";
+      const keywordWords = "const|let|var|function|class|new|typeof|instanceof|in|of|void|delete|true|false|null|undefined";
+      const patterns = [
+        "\\/\\/[^\\n]*",
+        "\\/\\*[\\s\\S]*?\\*\\/",
+        "\"(?:\\\\.|[^\"\\\\])*\"",
+        "'(?:\\\\.|[^'\\\\])*'",
+        "`(?:\\\\.|[^`\\\\])*`",
+        "\\b(?:" + controlWords + ")\\b",
+        "\\b(?:" + keywordWords + ")\\b",
+        "\\b\\d+(?:\\.\\d+)?\\b",
+        "\\b([a-zA-Z_$][a-zA-Z0-9_$]*)\\s*(?=\\()"
+      ];
+      const tokenRegex = new RegExp(patterns.join("|"), "g");
+      const controlSet = new Set(controlWords.split("|"));
+      const keywordSet = new Set(keywordWords.split("|"));
+
+      let out = "";
+      let last = 0;
+      let m;
+      while ((m = tokenRegex.exec(codeText)) !== null) {
+        if (m.index > last) out += escapeHtml(codeText.slice(last, m.index));
+        const tok = m[0];
+        if (tok.startsWith("//") || tok.startsWith("/*")) out += `<span class="vsc-cmt">${escapeHtml(tok)}</span>`;
+        else if (tok.startsWith('"') || tok.startsWith("'") || tok.startsWith("`")) out += `<span class="vsc-str">${escapeHtml(tok)}</span>`;
+        else if (/^\d/.test(tok)) out += `<span class="vsc-num">${escapeHtml(tok)}</span>`;
+        else if (controlSet.has(tok)) out += `<span class="vsc-ctrl">${escapeHtml(tok)}</span>`;
+        else if (keywordSet.has(tok)) out += `<span class="vsc-kw">${escapeHtml(tok)}</span>`;
+        else if (m[1]) {
+          const fnName = m[1];
+          out += `<span class="vsc-fn">${escapeHtml(fnName)}</span>${escapeHtml(tok.slice(fnName.length))}`;
+        } else out += escapeHtml(tok);
+        last = m.index + tok.length;
+      }
+      if (last < codeText.length) out += escapeHtml(codeText.slice(last));
+      return out;
+    }
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCJZPiQcS4MeS7BxiDPxJnNSZCR3Pdkk1s",
+      authDomain: "reit-reldaxian.firebaseapp.com",
+      projectId: "reit-reldaxian",
+      storageBucket: "reit-reldaxian.firebasestorage.app",
+      messagingSenderId: "648877133350",
+      appId: "1:648877133350:web:e972089e4d2e77a6bb60e7",
+      measurementId: "G-8S3CW7Q293"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const menuToggle = document.getElementById("menu-toggle");
+    const sidebar = document.getElementById("sidebar");
+    const userEmailEl = document.getElementById("user-email");
+    const logoutBtn = document.getElementById("logout-btn");
+    const codeForm = document.getElementById("code-form");
+    const codeTitleInput = document.getElementById("code-title");
+    const codeLangSelect = document.getElementById("code-lang");
+    const codeEditor = document.getElementById("code-editor");
+    const testCodeBtn = document.getElementById("test-code-btn");
+    const genCodeRpiBtn = document.getElementById("gen-code-rpi-btn");
+    const testOutput = document.getElementById("test-output");
+    const codeRpiOutput = document.getElementById("code-rpi-output");
+    const installRpiInput = document.getElementById("install-rpi-input");
+    const installRpiBtn = document.getElementById("install-rpi-btn");
+    const installRpiStatus = document.getElementById("install-rpi-status");
+    const snippetsList = document.getElementById("snippets-list");
+
+    menuToggle.addEventListener("click", () => sidebar.classList.toggle("collapsed"));
+
+    let currentUser = null;
+    let unsubscribeSnippets = null;
+
+    testCodeBtn.addEventListener("click", () => {
+      const logs = [];
+      const fakeConsole = { log: (...a) => logs.push(a.join(" ")) };
+      try {
+        const fn = new Function("console", codeEditor.value);
+        const res = fn(fakeConsole);
+        if (res !== undefined) logs.push(`=> ${res}`);
+        testOutput.textContent = logs.join("\n") || "Executed cleanly.";
+      } catch (err) {
+        testOutput.textContent = `Error: ${err?.message || err}`;
+      }
+    });
+
+    genCodeRpiBtn.addEventListener("click", async () => {
+      const code = codeEditor.value;
+      const title = codeTitleInput.value.trim() || "Snippet";
+      const language = codeLangSelect.value;
+      const pkg = await createRpiPackage("CODE-RPI", { title, language, code });
+      const byteSize = new TextEncoder().encode(code).length;
+      const shareStr = formatShareableRpi(pkg);
+      codeRpiOutput.style.display = "block";
+      codeRpiOutput.textContent =
+        `CODE-RPI (${byteSize}B${byteSize > 50 ? " > 50B extended length" : ""}): ${pkg.key}\nShareable Token: ${shareStr}`;
+      try { await navigator.clipboard.writeText(shareStr); } catch (_) {}
+    });
+
+    installRpiBtn.addEventListener("click", () => {
+      try {
+        const entry = decodeRpiFromTokenOrRegistry(installRpiInput.value);
+        if (entry.kind === "CODE-RPI") {
+          codeTitleInput.value = entry.payload?.title || "";
+          codeLangSelect.value = entry.payload?.language || "javascript";
+          codeEditor.value = entry.payload?.code || "";
+          installRpiStatus.style.color = "#16a34a";
+          installRpiStatus.textContent = `Installed CODE-RPI (${entry.key}) into editor.`;
+        } else if (entry.kind === "SET-RPI") {
+          localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(entry.payload));
+          installRpiStatus.style.color = "#16a34a";
+          installRpiStatus.textContent = `Installed SET-RPI (${entry.key}).`;
+        } else {
+          installRpiStatus.style.color = "#16a34a";
+          installRpiStatus.textContent = `Installed ${entry.kind} (${entry.key}).`;
+        }
+      } catch (err) {
+        installRpiStatus.style.color = "#dc2626";
+        installRpiStatus.textContent = err?.message || "Invalid RPI.";
+      }
+    });
+
+    function renderSnippets(snapshot) {
+      if (snapshot.empty) {
+        snippetsList.innerHTML = '<div class="empty-state">No shared codes yet.</div>';
+        return;
+      }
+      snippetsList.innerHTML = "";
+      snapshot.forEach((docSnap) => {
+        const d = docSnap.data();
+        const card = document.createElement("article");
+        card.className = "snippet-card";
+        card.innerHTML = `
+          <div class="snippet-header">
+            <span class="snippet-title">${escapeHtml(d.title || "Untitled")}</span>
+            <span class="lang-pill">${escapeHtml(d.language || "code")}</span>
+          </div>
+          <div class="snippet-meta">By ${escapeHtml(d.authorName || d.authorEmail || "User")}</div>
+          <pre class="vscode-block">${highlightVSCode(d.code || "")}</pre>
+        `;
+        snippetsList.appendChild(card);
+      });
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.replace("login.html");
+        return;
+      }
+      currentUser = user;
+      userEmailEl.textContent = user.displayName || user.email || "Signed in";
+      if (unsubscribeSnippets) unsubscribeSnippets();
+      unsubscribeSnippets = onSnapshot(query(collection(db, "code_snippets"), orderBy("createdAt", "desc")), renderSnippets);
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      if (unsubscribeSnippets) unsubscribeSnippets();
+      await signOut(auth);
+      window.location.replace("login.html");
+    });
+
+    codeForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      await addDoc(collection(db, "code_snippets"), {
+        title: codeTitleInput.value.trim(),
+        language: codeLangSelect.value,
+        code: codeEditor.value.trim(),
+        authorId: currentUser.uid,
+        authorEmail: currentUser.email || "",
+        authorName: currentUser.displayName || (currentUser.email || "").split("@")[0] || "User",
+        createdAt: serverTimestamp()
+      });
+      codeTitleInput.value = "";
+      codeEditor.value = "";
+      testOutput.textContent = "Shared to Ripor!";
+    });
+  </script>
+</body>
+
+</html>

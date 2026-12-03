@@ -1,0 +1,92 @@
+/* ==========================================================================
+   Ripor Code Syntax Stylesheet (styles/code.css)
+   ========================================================================== */
+
+.codefont {
+  font-family: var(--coding-font, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  font-variant-ligatures: none;
+}
+
+.code-surface {
+  background-color: #1e1e1e;
+  color: #d4d4d4;
+  border: 1px solid #333333;
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Syntax Token Classes */
+.keyword {
+  color: #569cd6;
+  font-weight: 600;
+}
+
+.control-keyword {
+  color: #c586c0;
+  font-weight: 600;
+}
+
+.function {
+  color: #dcdcaa;
+}
+
+.array {
+  color: #4ec9b0;
+}
+
+.object {
+  color: #9cdcfe;
+}
+
+.parenthese {
+  color: #ffd700;
+  font-weight: 600;
+}
+
+.bracket {
+  color: #da70d6;
+  font-weight: 600;
+}
+
+.brace {
+  color: #179fff;
+  font-weight: 600;
+}
+
+.string {
+  color: #ce9178;
+}
+
+.number {
+  color: #b5cea8;
+}
+
+.boolean {
+  color: #569cd6;
+}
+
+.comment {
+  color: #6a9955;
+  font-style: italic;
+}
+
+.operator {
+  color: #d4d4d4;
+}
+
+.punctuation {
+  color: #808080;
+}
+
+.property {
+  color: #9cdcfe;
+}
+
+.variable {
+  color: #e2e8f0;
+}

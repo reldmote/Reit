@@ -1,0 +1,322 @@
+/* ==========================================================================
+   Ripor Usable UI Components (styles/component-usable.css)
+   ========================================================================== */
+
+:root {
+  --rpr-post-bg: var(--rpr-surface, #ffffff);
+  --rpr-post-inner: var(--rpr-surface-alt, #f8fafc);
+  --rpr-post-text: var(--rpr-text, #1e293b);
+  --rpr-msg-bg: var(--rpr-surface, #ffffff);
+  --rpr-msg-inner: var(--rpr-surface-alt, #f8fafc);
+  --rpr-msg-text: var(--rpr-text, #1e293b);
+  --rpr-sidebar-w: 230px;
+}
+
+/* --------------------------------------------------------------------------
+   1. App Shell, Header & Sidebar
+   -------------------------------------------------------------------------- */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--rpr-bg, #f4f7f6);
+  color: var(--rpr-text, #1e293b);
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  background-color: var(--rpr-surface, #ffffff);
+  border-bottom: 1px solid var(--rpr-border, #e2e8f0);
+  box-shadow: var(--rpr-shadow-sm);
+}
+
+.topbar-group {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.brand-mark {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--rpr-primary, #007bff);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+
+.workspace {
+  display: flex;
+  flex: 1;
+  min-height: calc(100vh - 58px);
+}
+
+.sidebar-nav {
+  width: var(--rpr-sidebar-w);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem 0.75rem;
+  background-color: var(--rpr-surface, #ffffff);
+  border-right: 1px solid var(--rpr-border, #e2e8f0);
+}
+
+.sidebar-nav.is-collapsed {
+  display: none;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--rpr-radius-sm, 6px);
+  color: var(--rpr-text, #1e293b);
+  text-decoration: none;
+  font-size: 0.925rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nav-item:hover {
+  background-color: var(--rpr-surface-alt, #f8fafc);
+  border-color: var(--rpr-border, #e2e8f0);
+}
+
+.nav-item.is-active {
+  background-color: var(--rpr-primary, #007bff);
+  color: #ffffff;
+}
+
+.main-pane {
+  flex: 1;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 2.5rem;
+}
+
+/* --------------------------------------------------------------------------
+   2. Feed Post & Chat Message Components
+   -------------------------------------------------------------------------- */
+.post-item {
+  background-color: var(--rpr-post-bg);
+  color: var(--rpr-post-text);
+  border: 1px solid var(--rpr-border, #e2e8f0);
+  border-radius: var(--rpr-radius-md, 10px);
+  padding: 1.15rem 1.3rem;
+  box-shadow: var(--rpr-shadow-sm);
+  margin-bottom: 1rem;
+}
+
+.post-item-inner {
+  background-color: var(--rpr-post-inner);
+  border: 1px solid var(--rpr-border, #e2e8f0);
+  border-radius: var(--rpr-radius-sm, 6px);
+  padding: 0.75rem 0.9rem;
+  margin-top: 0.6rem;
+}
+
+.post-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--rpr-text-muted, #64748b);
+  margin-bottom: 0.45rem;
+}
+
+.post-body {
+  font-size: 0.97rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.post-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--rpr-border, #e2e8f0);
+}
+
+.msg-bubble {
+  background-color: var(--rpr-msg-bg);
+  color: var(--rpr-msg-text);
+  border: 1px solid var(--rpr-border, #e2e8f0);
+  border-radius: var(--rpr-radius-md, 10px);
+  padding: 0.75rem 0.95rem;
+  margin-bottom: 0.65rem;
+}
+
+.msg-bubble-inner {
+  background-color: var(--rpr-msg-inner);
+  border-radius: var(--rpr-radius-sm, 6px);
+  padding: 0.5rem 0.7rem;
+  margin-top: 0.35rem;
+}
+
+.msg-sender {
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+
+/* --------------------------------------------------------------------------
+   3. RPI Cards, Key Chips & Install Bars
+   -------------------------------------------------------------------------- */
+.rpi-card {
+  background-color: #0f172a;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+  border-radius: var(--rpr-radius-md, 10px);
+  padding: 1rem 1.15rem;
+  box-shadow: var(--rpr-shadow-md);
+}
+
+.rpi-key-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--rpr-font-mono, monospace);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--rpr-radius-pill, 999px);
+  background-color: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.rpi-token-box {
+  margin-top: 0.6rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: var(--rpr-radius-sm, 6px);
+  background-color: #020617;
+  color: #4ade80;
+  font-family: var(--rpr-font-mono, monospace);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  word-break: break-all;
+}
+
+.rpi-install-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* --------------------------------------------------------------------------
+   4. Tabs, Alerts, Avatars & Empty States
+   -------------------------------------------------------------------------- */
+.tab-group {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.tab-trigger {
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--rpr-radius-sm, 6px);
+  border: 1px solid var(--rpr-border, #e2e8f0);
+  background-color: var(--rpr-surface-alt, #f8fafc);
+  color: var(--rpr-text, #1e293b);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab-trigger.is-active {
+  background-color: var(--rpr-primary, #007bff);
+  color: #ffffff;
+  border-color: var(--rpr-primary, #007bff);
+}
+
+.alert-banner {
+  padding: 0.75rem 1rem;
+  border-radius: var(--rpr-radius-sm, 6px);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  border: 1px solid transparent;
+}
+
+.alert-info {
+  background-color: #f0f9ff;
+  color: #0369a1;
+  border-color: #bae6fd;
+}
+
+.alert-success {
+  background-color: #f0fdf4;
+  color: #15803d;
+  border-color: #bbf7d0;
+}
+
+.alert-warning {
+  background-color: #fffbeb;
+  color: #b45309;
+  border-color: #fde68a;
+}
+
+.alert-error {
+  background-color: #fef2f2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.avatar-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 700;
+  background-color: var(--rpr-primary, #007bff);
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.empty-box {
+  text-align: center;
+  padding: 1.75rem 1rem;
+  color: var(--rpr-text-muted, #64748b);
+  font-size: 0.92rem;
+  border: 1px dashed var(--rpr-border, #e2e8f0);
+  border-radius: var(--rpr-radius-md, 10px);
+}
+
+/* --------------------------------------------------------------------------
+   5. Mobile Responsive Behavior
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .sidebar-nav {
+    position: fixed;
+    top: 58px;
+    bottom: 0;
+    left: 0;
+    z-index: 25;
+    box-shadow: var(--rpr-shadow-lg);
+  }
+
+  .main-pane {
+    padding: 1rem 0.75rem 2rem;
+  }
+}

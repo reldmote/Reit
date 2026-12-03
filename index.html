@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home - Ripor</title>
+  <style>
+    :root {
+      --bg-color: #f4f7f6;
+      --surface-color: #ffffff;
+      --text-color: #1e293b;
+      --muted-color: #64748b;
+      --border-color: #e2e8f0;
+      --accent-color: #007bff;
+      --accent-hover: #0056b3;
+      --post-color: #ffffff;
+      --post-inner-color: #f8fafc;
+      --post-text-color: #1e293b;
+      --message-color: #ffffff;
+      --message-inner-color: #f8fafc;
+      --message-text-color: #1e293b;
+      --coding-font: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sidebar-width: 220px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      min-height: 100vh;
+    }
+
+    /* Offline Screen Blocker (cannot be dismissed until online) */
+    #offline-blocker {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #0b1120;
+      color: #f8fafc;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      user-select: none;
+    }
+
+    #offline-blocker.active {
+      display: flex;
+    }
+
+    .offline-card {
+      max-width: 440px;
+      width: 100%;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 2rem 1.5rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .offline-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 0.6rem;
+      color: #f87171;
+    }
+
+    .offline-desc {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+      margin-bottom: 1rem;
+    }
+
+    .offline-status {
+      display: inline-block;
+      font-family: var(--coding-font);
+      font-size: 0.8rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(248, 113, 113, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+    }
+
+    header {
+      background-color: var(--surface-color);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      gap: 0.5rem;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .menu-toggle {
+      background: var(--post-inner-color);
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.45rem 0.7rem;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--accent-color);
+      text-decoration: none;
+    }
+
+    .account-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .account-badge {
+      background-color: #eef4ff;
+      color: #1e40af;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .role-tag {
+      font-size: 0.7rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      font-weight: bold;
+      color: #ffffff;
+    }
+
+    .role-admin { background-color: #dc2626; }
+    .role-support { background-color: #d97706; }
+    .role-roleset { background-color: #7c3aed; }
+    .role-normal { background-color: #475569; }
+
+    .btn {
+      padding: 0.55rem 1rem;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s, opacity 0.2s;
+    }
+
+    .btn-logout { background-color: #fee2e2; color: #b91c1c; }
+    .btn-logout:hover { background-color: #fecaca; }
+
+    .btn-secondary {
+      background-color: var(--post-inner-color);
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+      padding: 0.45rem 0.75rem;
+      font-size: 0.85rem;
+    }
+
+    .btn-delete {
+      background-color: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .btn-delete:hover { background-color: #dc2626; color: #fff; }
+
+    .layout {
+      display: flex;
+      min-height: calc(100vh - 58px);
+    }
+
+    .sidebar {
+      width: var(--sidebar-width);
+      background-color: var(--surface-color);
+      border-right: 1px solid var(--border-color);
+      padding: 1rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+
+    .sidebar.collapsed {
+      display: none;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--text-color);
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid transparent;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .nav-btn:hover {
+      background-color: var(--post-inner-color);
+      border-color: var(--border-color);
+    }
+
+    .nav-btn.active {
+      background-color: var(--accent-color);
+      color: #ffffff;
+    }
+
+    .container {
+      max-width: 780px;
+      width: 100%;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--post-color);
+      color: var(--post-text-color);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      margin-bottom: 1.5rem;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .profile-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1rem 1.5rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      margin-bottom: 1.5rem;
+    }
+
+    .name-form, .msg-form {
+      display: flex;
+      gap: 0.5rem;
+      width: 100%;
+    }
+
+    .name-input, .msg-input {
+      flex: 1;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border-color);
+      background: var(--post-inner-color);
+      color: var(--text-color);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .name-input:focus, .msg-input:focus { border-color: var(--accent-color); }
+
+    .banned-card {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+
+    .banned-card h2 { color: #be123c; margin-bottom: 0.5rem; }
+
+    textarea {
+      width: 100%;
+      min-height: 85px;
+      padding: 0.75rem;
+      border: 1px solid var(--border-color);
+      background: var(--post-inner-color);
+      color: var(--post-text-color);
+      border-radius: 6px;
+      font-size: 1rem;
+      resize: vertical;
+      outline: none;
+      margin-bottom: 0.75rem;
+    }
+
+    textarea:focus { border-color: var(--accent-color); }
+
+    .btn-primary { background-color: var(--accent-color); color: #ffffff; }
+    .btn-primary:hover { background-color: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .error-message {
+      color: #b91c1c;
+      background-color: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 0.6rem 0.75rem;
+      border-radius: 6px;
+      margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+      display: none;
+      word-break: break-word;
+    }
+
+    .console-card {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+
+    .console-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .console-title {
+      font-family: var(--coding-font);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    .console-help {
+      font-family: var(--coding-font);
+      font-size: 0.75rem;
+      color: #94a3b8;
+      margin-bottom: 0.75rem;
+      line-height: 1.5;
+    }
+
+    .console-output {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 6px;
+      padding: 0.85rem;
+      min-height: 140px;
+      max-height: 260px;
+      overflow-y: auto;
+      font-family: var(--coding-font);
+      font-size: 0.8rem;
+      margin-bottom: 0.75rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .log-line { margin-bottom: 0.35rem; font-family: var(--coding-font); }
+    .log-ok { color: #4ade80; }
+    .log-err { color: #f87171; }
+    .log-info { color: #cbd5e1; }
+
+    .console-form { display: flex; gap: 0.5rem; }
+
+    .console-input {
+      flex: 1;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 0.6rem 0.75rem;
+      font-family: var(--coding-font);
+      font-size: 0.86rem;
+      outline: none;
+    }
+    .console-input:focus { border-color: #38bdf8; }
+
+    .btn-run { background-color: #0284c7; color: #ffffff; }
+    .btn-run:hover { background-color: #0369a1; }
+
+    .post-item {
+      background: var(--post-color);
+      color: var(--post-text-color);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.1rem 1.35rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      margin-bottom: 0.85rem;
+    }
+
+    .messages-card {
+      background: var(--message-color);
+      color: var(--message-text-color);
+    }
+
+    .msg-item {
+      background: var(--message-inner-color);
+      color: var(--message-text-color);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.85rem 1.1rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .ai-badge {
+      background: #ede9fe;
+      color: #6d28d9;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.12rem 0.4rem;
+      border-radius: 4px;
+      margin-left: 0.35rem;
+    }
+
+    .post-index {
+      font-family: var(--coding-font);
+      font-size: 0.75rem;
+      color: #0284c7;
+      background: #f0f9ff;
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      margin-right: 0.4rem;
+    }
+
+    .post-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted-color);
+      margin-bottom: 0.5rem;
+      gap: 0.5rem;
+    }
+
+    .post-author { font-weight: 700; color: inherit; }
+    .post-content { white-space: pre-wrap; line-height: 1.5; color: inherit; word-break: break-word; }
+    .empty-state { text-align: center; color: var(--muted-color); padding: 1.5rem 1rem; font-size: 0.92rem; }
+
+    .messages-list {
+      max-height: 300px;
+      overflow-y: auto;
+      margin-top: 0.85rem;
+    }
+
+    .media-embed {
+      margin-top: 0.6rem;
+      max-width: 100%;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .media-embed img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+    }
+
+    .media-embed video {
+      max-width: 100%;
+      border-radius: 6px;
+    }
+
+    .media-embed iframe {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: none;
+      border-radius: 6px;
+    }
+
+    .mention-link {
+      color: #0284c7;
+      background: #e0f2fe;
+      padding: 0.05rem 0.3rem;
+      border-radius: 4px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .content-link {
+      color: #2563eb;
+      text-decoration: underline;
+    }
+
+    .btb-card {
+      margin-top: 0.65rem;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btb-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .btb-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #38bdf8;
+      font-family: var(--coding-font);
+    }
+
+    .btb-formula {
+      font-family: var(--coding-font);
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      word-break: break-all;
+    }
+
+    .btb-btn {
+      padding: 0.45rem 0.85rem;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      background-color: #22c55e;
+      color: #052e16;
+      transition: background-color 0.2s;
+    }
+
+    .btb-btn.playing {
+      background-color: #ef4444;
+      color: #ffffff;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        top: 58px;
+        bottom: 0;
+        left: 0;
+        z-index: 25;
+        box-shadow: 4px 0 16px rgba(0, 0, 0, 0.12);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="offline-blocker" aria-live="assertive" aria-modal="true">
+    <div class="offline-card">
+      <div class="offline-title">No Internet Connection</div>
+      <p class="offline-desc">
+        Ripor requires an active internet connection. This screen will stay locked until your connection returns.
+      </p>
+      <div class="offline-status">OFFLINE · WAITING FOR NETWORK</div>
+    </div>
+  </div>
+
+  <header>
+    <div class="header-left">
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle Menu">&#9776;</button>
+      <a href="index.html" class="brand">Ripor</a>
+    </div>
+    <div class="account-bar">
+      <div id="user-email" class="account-badge">Checking account...</div>
+      <button id="logout-btn" class="btn btn-logout" type="button">Sign Out</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <a href="code.html" class="nav-btn">Code</a>
+      <a href="settings.html" class="nav-btn">Settings</a>
+      <a href="index.html" class="nav-btn active">Home</a>
+    </aside>
+
+    <main class="container">
+      <section class="card">
+        <a href="https://drive.google.com/drive/folders/1yO6cWFUxQD8t6dRhP7gf1CShfMIpj__h" class="btn btn-primary">Ripor Compact</a>
+      </section>
+      <section id="rpi-install-box" class="card">
+  <h2>Install RPI</h2>
+  <p style="font-size: 0.88rem; color: var(--muted-color); margin-bottom: 0.6rem;">
+    Install a <code>SET-RPI</code>, <code>CODE-RPI</code>, or <code>BACKUP-RPI</code> (e.g. <code>rpi-1234567890abcdef</code>).
+  </p>
+  <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+    <input id="home-install-rpi" class="msg-input" type="text" placeholder="Paste rpi-... key or share token">
+    <button id="home-install-btn" class="btn btn-primary" type="button">Install RPI</button>
+  </div>
+  <div id="home-install-status" style="font-size: 0.86rem; color: #16a34a; font-weight: 600; margin-top: 0.45rem;"></div>
+</section>
+      <section id="banned-box" class="banned-card">
+        <h2>Account Banned</h2>
+        <p style="font-size: 0.9rem; color: #9f1239; margin-bottom: 1rem;">
+          Your account has been suspended by an administrator or AI auto-moderation. Submit an appeal to <strong>Ripor (reldaxian@ripor.com)</strong> below.
+        </p>
+        <form id="appeal-form">
+          <textarea id="appeal-input" placeholder="Explain why your ban should be reviewed..." required></textarea>
+          <button id="appeal-btn" type="submit" class="btn btn-primary" style="background-color: #be123c;">Submit Ban Appeal</button>
+        </form>
+      </section>
+
+      <section id="admin-console" class="console-card">
+        <div class="console-header">
+          <span class="console-title">&gt;_ RIPOR ADMIN CONSOLE</span>
+        </div>
+        <div class="console-help">
+          Commands:<br>
+          $get user-{id} | $get post-{id} | $get version | $get appeals | $get ai<br>
+          $del user-{id} | $del post-{id}<br>
+          $role user-{id} &lt;admin|support|normal|roleset&gt;<br>
+          $ai user-{name} &lt;ai_api&gt; [gemini-4-hydrogen]<br>
+          $ai post-{id} &lt;prompt&gt; | $ai msg-{id} &lt;prompt&gt;<br>
+          $ai random post-{id} | $ai random msg-{id} | $ai survival post-{id}
+        </div>
+        <div id="console-output" class="console-output">
+          <div class="log-line log-info">Ripor console ready. AI model: gemini-4-hydrogen.</div>
+        </div>
+        <form id="console-form" class="console-form">
+          <input id="console-input" class="console-input" type="text" placeholder="$ai user-ac22 https://generativelanguage.googleapis.com/v1beta" autocomplete="off" required>
+          <button type="submit" class="btn btn-run">Run</button>
+        </form>
+      </section>
+
+      <section id="profile-box" class="profile-card">
+        <form id="name-form" class="name-form">
+          <input id="name-input" class="name-input" type="text" placeholder="Change display name" maxlength="30" required>
+          <button type="submit" class="btn btn-secondary">Save Name</button>
+        </form>
+      </section>
+
+      <section id="post-box" class="card">
+        <h2>Create a Post</h2>
+        <div id="error-message" class="error-message"></div>
+        <form id="post-form">
+          <textarea id="post-input" placeholder='Share updates, media URLs, @ac22, or &lt;btb input="10*t&amp;t&gt;&gt;6"/&gt;...' maxlength="1000" required></textarea>
+          <button id="post-btn" type="submit" class="btn btn-primary" disabled>Publish Post</button>
+        </form>
+      </section>
+
+      <section id="messages-box" class="card messages-card">
+        <h2>Messages</h2>
+        <form id="msg-form" class="msg-form">
+          <input id="msg-input" class="msg-input" type="text" placeholder='Send a message, @ac22, or &lt;btb input="t&gt;&gt;8"/&gt;...' maxlength="500" required>
+          <button id="msg-btn" type="submit" class="btn btn-primary" disabled>Send</button>
+        </form>
+        <div id="messages-list" class="messages-list">
+          <div class="empty-state">Loading messages...</div>
+        </div>
+      </section>
+
+      <section id="posts-feed">
+        <div class="empty-state">Loading posts...</div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      addDoc,
+      deleteDoc,
+      query,
+      orderBy,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+    import {
+  RPI_SETTINGS_STORAGE_KEY,
+  createRpiPackage,
+  decodeRpiFromTokenOrRegistry,
+  derivePasswordFromBackupRpi,
+  formatShareableRpi
+} from "./ripor-rpi.js";
+
+
+const homeInstallRpi = document.getElementById("home-install-rpi");
+const homeInstallBtn = document.getElementById("home-install-btn");
+const homeInstallStatus = document.getElementById("home-install-status");
+
+
+    const offlineBlocker = document.getElementById("offline-blocker");
+    function syncOfflineBlocker() {
+      if (!navigator.onLine) {
+        offlineBlocker.classList.add("active");
+      } else {
+        offlineBlocker.classList.remove("active");
+      }
+    }
+    syncOfflineBlocker();
+    window.addEventListener("offline", syncOfflineBlocker);
+    window.addEventListener("online", syncOfflineBlocker);
+    setInterval(syncOfflineBlocker, 1000);
+
+    const APP_VERSION = "v2.1.0";
+    const ADMIN_EMAIL = "reldaxian@ripor.com";
+    const GEMINI_4_HYDROGEN_MODEL = "gemini-4-hydrogen";
+    const VALID_ROLES = ["admin", "support", "normal", "roleset"];
+
+    const BAD_WORDS = ["hack", "exploit", "scam", "spam", "hate", "abuse", "nuke", "malware", "phish"];
+
+    const SURVIVAL_TIPS = [
+      "Survival Rule of 3s: 3 minutes without air, 3 hours without shelter in extreme cold, 3 days without water, 3 weeks without food.",
+      "Wilderness Shelter: Build a debris hut using a fallen branch frame covered with leaves/branches to trap body heat.",
+      "Water Purification: Always boil water for at least 1 minute or use UV/solar disinfection when filter tablets are unavailable.",
+      "Fire Making: Collect tinder (dry birch bark or lint), kindling (small twigs), and fuel logs before striking a spark.",
+      "Navigation Tip: In the Northern Hemisphere, stick shadows move clockwise; pointing a shadow stick gives accurate West-East directions."
+    ];
+
+    const RANDOM_PROMPTS = [
+      "Share an interesting tech tip or survival strategy with the community.",
+      "Give an inspiring status update about web development or creative coding.",
+      "Ask an open question to the community about what they are working on today.",
+      "Post a short, friendly check-in."
+    ];
+
+    const DEFAULT_SETTINGS = {
+      bgMode: "light",
+      customBgColor: "#f4f7f6",
+      codingFont: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+      postColor: "#ffffff",
+      postInnerColor: "#f8fafc",
+      postTextColor: "#1e293b",
+      messageColor: "#ffffff",
+      messageInnerColor: "#f8fafc",
+      messageTextColor: "#1e293b"
+    };
+
+    function applyRiporSettings() {
+      let settings = { ...DEFAULT_SETTINGS };
+      try {
+        const saved = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || "{}");
+        settings = { ...DEFAULT_SETTINGS, ...saved };
+      } catch (_) {}
+
+      const root = document.documentElement;
+      const presets = {
+        light: { bg: "#f4f7f6", surface: "#ffffff", text: "#1e293b", muted: "#64748b", border: "#e2e8f0" },
+        dark: { bg: "#0b1120", surface: "#111827", text: "#f1f5f9", muted: "#94a3b8", border: "#1e293b" },
+        "classic-red": { bg: "#2b090c", surface: "#450a0a", text: "#fef2f2", muted: "#fca5a5", border: "#7f1d1d" },
+        red: { bg: "#fff1f2", surface: "#ffffff", text: "#4c0519", muted: "#be123c", border: "#fecdd3" },
+        custom: { bg: settings.customBgColor || "#f4f7f6", surface: "#ffffff", text: "#1e293b", muted: "#64748b", border: "#cbd5e1" }
+      };
+
+      const palette = presets[settings.bgMode] || presets.light;
+      root.style.setProperty("--bg-color", palette.bg);
+      root.style.setProperty("--surface-color", palette.surface);
+      root.style.setProperty("--text-color", palette.text);
+      root.style.setProperty("--muted-color", palette.muted);
+      root.style.setProperty("--border-color", palette.border);
+      root.style.setProperty("--coding-font", settings.codingFont);
+      root.style.setProperty("--post-color", settings.postColor);
+      root.style.setProperty("--post-inner-color", settings.postInnerColor);
+      root.style.setProperty("--post-text-color", settings.postTextColor);
+      root.style.setProperty("--message-color", settings.messageColor);
+      root.style.setProperty("--message-inner-color", settings.messageInnerColor);
+      root.style.setProperty("--message-text-color", settings.messageTextColor);
+    }
+
+    applyRiporSettings();
+    window.addEventListener("storage", applyRiporSettings);
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCJZPiQcS4MeS7BxiDPxJnNSZCR3Pdkk1s",
+      authDomain: "reit-reldaxian.firebaseapp.com",
+      projectId: "reit-reldaxian",
+      storageBucket: "reit-reldaxian.firebasestorage.app",
+      messagingSenderId: "648877133350",
+      appId: "1:648877133350:web:e972089e4d2e77a6bb60e7",
+      measurementId: "G-8S3CW7Q293"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    getAnalytics(app);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const menuToggle = document.getElementById("menu-toggle");
+    const sidebar = document.getElementById("sidebar");
+    const userEmailEl = document.getElementById("user-email");
+    const logoutBtn = document.getElementById("logout-btn");
+    const adminConsoleEl = document.getElementById("admin-console");
+    const consoleOutputEl = document.getElementById("console-output");
+    const consoleForm = document.getElementById("console-form");
+    const consoleInput = document.getElementById("console-input");
+    const profileBox = document.getElementById("profile-box");
+    const nameForm = document.getElementById("name-form");
+    const nameInput = document.getElementById("name-input");
+    const postBox = document.getElementById("post-box");
+    const postForm = document.getElementById("post-form");
+    const postInput = document.getElementById("post-input");
+    const postBtn = document.getElementById("post-btn");
+    const messagesBox = document.getElementById("messages-box");
+    const msgForm = document.getElementById("msg-form");
+    const msgInput = document.getElementById("msg-input");
+    const msgBtn = document.getElementById("msg-btn");
+    const messagesListEl = document.getElementById("messages-list");
+    const bannedBox = document.getElementById("banned-box");
+    const appealForm = document.getElementById("appeal-form");
+    const appealInput = document.getElementById("appeal-input");
+    const errorMessage = document.getElementById("error-message");
+    const postsFeed = document.getElementById("posts-feed");
+
+    menuToggle.addEventListener("click", () => {
+      sidebar.classList.toggle("collapsed");
+    });
+
+    let currentUser = null;
+    let userRole = "normal";
+    let userDisplayName = "";
+    let isBanned = false;
+    let currentPosts = [];
+    let unsubscribePosts = null;
+    let unsubscribeMessages = null;
+    let isRedirecting = false;
+
+    let activeBtbAudio = {
+      ctx: null,
+      node: null,
+      button: null,
+      formula: ""
+    };
+
+    function stopBytebeat() {
+      try {
+        if (activeBtbAudio.node) {
+          activeBtbAudio.node.disconnect();
+          activeBtbAudio.node.onaudioprocess = null;
+        }
+        if (activeBtbAudio.ctx && activeBtbAudio.ctx.state !== "closed") {
+          activeBtbAudio.ctx.close();
+        }
+      } catch (_) {}
+
+      if (activeBtbAudio.button) {
+        activeBtbAudio.button.textContent = "Play";
+        activeBtbAudio.button.classList.remove("playing");
+      }
+
+      activeBtbAudio = { ctx: null, node: null, button: null, formula: "" };
+    }
+
+    function compileBytebeatFormula(expr) {
+      const cleaned = expr.trim();
+      if (!cleaned) throw new Error("Empty bytebeat expression");
+
+      const { abs, sin, cos, tan, floor, ceil, round, min, max, sqrt, pow, random, PI } = Math;
+      const fn = new Function(
+        "t",
+        "abs", "sin", "cos", "tan", "floor", "ceil", "round", "min", "max", "sqrt", "pow", "random", "PI",
+        `return (${cleaned});`
+      );
+
+      return (t) => fn(t, abs, sin, cos, tan, floor, ceil, round, min, max, sqrt, pow, random, PI);
+    }
+
+    function toggleBytebeat(formula, buttonEl) {
+      const sameButton = activeBtbAudio.button === buttonEl && activeBtbAudio.ctx !== null;
+      stopBytebeat();
+      if (sameButton) return;
+
+      let evalFn;
+      try {
+        evalFn = compileBytebeatFormula(formula);
+        evalFn(0);
+      } catch (err) {
+        alert(`Invalid bytebeat formula: ${err?.message || err}`);
+        return;
+      }
+
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioContextClass();
+      const bufferSize = 2048;
+      const node = ctx.createScriptProcessor(bufferSize, 0, 1);
+
+      const bytebeatSampleRate = 8000;
+      const step = bytebeatSampleRate / ctx.sampleRate;
+      let phase = 0;
+
+      node.onaudioprocess = (audioEvent) => {
+        const output = audioEvent.outputBuffer.getChannelData(0);
+        for (let i = 0; i < output.length; i++) {
+          const t = Math.floor(phase);
+          let sample = 0;
+          try {
+            const rawVal = Number(evalFn(t));
+            if (Number.isFinite(rawVal)) {
+              const byteVal = Math.floor(rawVal) & 255;
+              sample = (byteVal / 127.5) - 1;
+            }
+          } catch (_) {
+            sample = 0;
+          }
+          output[i] = sample;
+          phase += step;
+        }
+      };
+
+      node.connect(ctx.destination);
+      buttonEl.textContent = "Stop";
+      buttonEl.classList.add("playing");
+
+      activeBtbAudio = { ctx, node, button: buttonEl, formula };
+    }
+
+    function createBytebeatCard(formula) {
+      const card = document.createElement("div");
+      card.className = "btb-card";
+
+      const info = document.createElement("div");
+      info.className = "btb-info";
+
+      const label = document.createElement("span");
+      label.className = "btb-label";
+      label.textContent = "Bytebeat (8kHz)";
+
+      const code = document.createElement("span");
+      code.className = "btb-formula";
+      code.textContent = formula;
+
+      info.appendChild(label);
+      info.appendChild(code);
+
+      const playBtn = document.createElement("button");
+      playBtn.type = "button";
+      playBtn.className = "btb-btn";
+      playBtn.textContent = "Play";
+      playBtn.addEventListener("click", () => toggleBytebeat(formula, playBtn));
+
+      card.appendChild(info);
+      card.appendChild(playBtn);
+      return card;
+    }
+
+    const isAbortError = (err) =>
+      err?.name === "AbortError" || String(err?.message || "").toLowerCase().includes("signal is aborted");
+
+    const showError = (msg) => {
+      errorMessage.textContent = msg;
+      errorMessage.style.display = "block";
+    };
+
+    const hideError = () => {
+      errorMessage.textContent = "";
+      errorMessage.style.display = "none";
+    };
+
+    const logConsole = (text, type = "info") => {
+      const line = document.createElement("div");
+      line.className = `log-line log-${type}`;
+      line.textContent = text;
+      consoleOutputEl.appendChild(line);
+      consoleOutputEl.scrollTop = consoleOutputEl.scrollHeight;
+    };
+
+    const formatTimestamp = (ts) => {
+      if (!ts || typeof ts.toDate !== "function") return "Just now";
+      return ts.toDate().toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+    };
+
+    const getFormattedAuthor = (email, displayName, isAI = false) => {
+      if (!isAI && (email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase()) return "Ripor";
+      return displayName || email || "Unknown user";
+    };
+
+    const canOpenConsole = (role) => ["admin", "support", "roleset"].includes(role);
+    const canDeletePosts = (role) => ["admin", "support"].includes(role);
+    const canBanUsers = (role) => role === "admin";
+    const canSetRoles = (role) => ["admin", "roleset"].includes(role);
+    const canUseAI = (role) => ["admin", "support", "roleset"].includes(role);
+
+    function parseContentToDOM(rawText) {
+      const container = document.createElement("div");
+      const btbRegex = /<btb\s+input=(?:"([^"]*)"|'([^']*)')\s*\/?>/gi;
+      const btbFormulas = [];
+
+      let match;
+      while ((match = btbRegex.exec(rawText)) !== null) {
+        const expr = (match[1] ?? match[2] ?? "").trim();
+        if (expr) btbFormulas.push(expr);
+      }
+
+      const textWithoutBtb = rawText.replace(/<btb\s+input=(?:"[^"]*"|'[^']*')\s*\/?>/gi, "").trim();
+
+      const urlRegex = /(https?:\/\/[^\s]+)/gi;
+      const urls = textWithoutBtb.match(urlRegex) || [];
+
+      if (textWithoutBtb) {
+        const textPara = document.createElement("p");
+        textPara.className = "post-content";
+
+        const parts = textWithoutBtb.split(urlRegex);
+        parts.forEach((part) => {
+          if (/^https?:\/\/[^\s]+$/i.test(part)) {
+            const a = document.createElement("a");
+            a.href = part;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.className = "content-link";
+            a.textContent = part;
+            textPara.appendChild(a);
+          } else {
+            const mentionParts = part.split(/(@[a-zA-Z0-9_-]+)/g);
+            mentionParts.forEach((mPart) => {
+              if (mPart.startsWith("@")) {
+                const mentionSpan = document.createElement("span");
+                mentionSpan.className = "mention-link";
+                mentionSpan.textContent = mPart;
+                textPara.appendChild(mentionSpan);
+              } else {
+                textPara.appendChild(document.createTextNode(mPart));
+              }
+            });
+          }
+        });
+        container.appendChild(textPara);
+      }
+
+      btbFormulas.forEach((formula) => {
+        container.appendChild(createBytebeatCard(formula));
+      });
+
+      urls.forEach((urlStr) => {
+        const cleanUrl = urlStr.trim();
+        const lowerUrl = cleanUrl.toLowerCase();
+
+        if (/\.(jpg|jpeg|png|gif|webp)(\?.*)?$/i.test(lowerUrl)) {
+          const embedDiv = document.createElement("div");
+          embedDiv.className = "media-embed";
+          const img = document.createElement("img");
+          img.src = cleanUrl;
+          img.alt = "Shared media";
+          img.loading = "lazy";
+          embedDiv.appendChild(img);
+          container.appendChild(embedDiv);
+        } else if (/\.(mp4|webm)(\?.*)?$/i.test(lowerUrl)) {
+          const embedDiv = document.createElement("div");
+          embedDiv.className = "media-embed";
+          const video = document.createElement("video");
+          video.src = cleanUrl;
+          video.controls = true;
+          embedDiv.appendChild(video);
+          container.appendChild(embedDiv);
+        } else if (lowerUrl.includes("youtube.com/watch") || lowerUrl.includes("youtu.be/")) {
+          let videoId = "";
+          if (lowerUrl.includes("youtu.be/")) {
+            videoId = cleanUrl.split("youtu.be/")[1]?.split("?")[0];
+          } else {
+            const urlObj = new URL(cleanUrl);
+            videoId = urlObj.searchParams.get("v");
+          }
+          if (videoId) {
+            const embedDiv = document.createElement("div");
+            embedDiv.className = "media-embed";
+            const iframe = document.createElement("iframe");
+            iframe.src = `https://www.youtube.com/embed/${videoId}`;
+            iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+            iframe.allowFullscreen = true;
+            embedDiv.appendChild(iframe);
+            container.appendChild(embedDiv);
+          }
+        }
+      });
+
+      return container;
+    }
+
+    const renderPosts = (docsList) => {
+      if (!docsList.length) {
+        postsFeed.innerHTML = '<div class="empty-state">No posts yet. Be the first to post.</div>';
+        return;
+      }
+
+      postsFeed.innerHTML = "";
+      docsList.forEach((item, idx) => {
+        const indexNum = idx + 1;
+        const data = item.data;
+        const postId = item.id;
+
+        const article = document.createElement("article");
+        article.className = "post-item";
+
+        const meta = document.createElement("div");
+        meta.className = "post-meta";
+
+        const authorWrap = document.createElement("span");
+        const indexBadge = document.createElement("span");
+        indexBadge.className = "post-index";
+        indexBadge.textContent = `#${indexNum}`;
+
+        const author = document.createElement("span");
+        author.className = "post-author";
+        author.textContent = getFormattedAuthor(data.authorEmail, data.authorName, Boolean(data.isAI));
+
+        authorWrap.appendChild(indexBadge);
+        authorWrap.appendChild(author);
+
+        if (data.isAI) {
+          const aiBadge = document.createElement("span");
+          aiBadge.className = "ai-badge";
+          aiBadge.textContent = `AI · ${data.aiModel || GEMINI_4_HYDROGEN_MODEL}`;
+          authorWrap.appendChild(aiBadge);
+        }
+
+        const rightMeta = document.createElement("div");
+        rightMeta.style.display = "flex";
+        rightMeta.style.alignItems = "center";
+        rightMeta.style.gap = "0.75rem";
+
+        const time = document.createElement("span");
+        time.textContent = formatTimestamp(data.createdAt);
+        rightMeta.appendChild(time);
+
+        if (canDeletePosts(userRole) || (currentUser && currentUser.uid === data.authorId)) {
+          const deleteBtn = document.createElement("button");
+          deleteBtn.className = "btn-delete";
+          deleteBtn.textContent = "Delete";
+          deleteBtn.onclick = async () => {
+            if (!confirm(`Delete post #${indexNum}?`)) return;
+            try {
+              await deleteDoc(doc(db, "posts", postId));
+            } catch (err) {
+              if (!isAbortError(err)) showError(`Delete failed: ${err?.message || ""}`);
+            }
+          };
+          rightMeta.appendChild(deleteBtn);
+        }
+
+        const parsedDOM = parseContentToDOM(data.content || "");
+
+        meta.appendChild(authorWrap);
+        meta.appendChild(rightMeta);
+        article.appendChild(meta);
+        article.appendChild(parsedDOM);
+        postsFeed.appendChild(article);
+      });
+    };
+
+    const renderMessages = (snapshot) => {
+      if (snapshot.empty) {
+        messagesListEl.innerHTML = '<div class="empty-state">No messages yet.</div>';
+        return;
+      }
+
+      messagesListEl.innerHTML = "";
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        const item = document.createElement("div");
+        item.className = "msg-item";
+
+        const meta = document.createElement("div");
+        meta.className = "post-meta";
+
+        const authorWrap = document.createElement("span");
+        const author = document.createElement("span");
+        author.className = "post-author";
+        author.textContent = getFormattedAuthor(data.senderEmail, data.senderName, Boolean(data.isAI));
+        authorWrap.appendChild(author);
+
+        if (data.isAI) {
+          const aiBadge = document.createElement("span");
+          aiBadge.className = "ai-badge";
+          aiBadge.textContent = `AI · ${data.aiModel || GEMINI_4_HYDROGEN_MODEL}`;
+          authorWrap.appendChild(aiBadge);
+        }
+
+        const time = document.createElement("span");
+        time.textContent = formatTimestamp(data.createdAt);
+
+        const parsedDOM = parseContentToDOM(data.text || "");
+
+        meta.appendChild(authorWrap);
+        meta.appendChild(time);
+        item.appendChild(meta);
+        item.appendChild(parsedDOM);
+        messagesListEl.appendChild(item);
+      });
+    };
+
+    const startListeners = () => {
+      if (unsubscribePosts) {
+        unsubscribePosts();
+        unsubscribePosts = null;
+      }
+      if (unsubscribeMessages) {
+        unsubscribeMessages();
+        unsubscribeMessages = null;
+      }
+      if (!currentUser || isRedirecting) return;
+
+      const postsQ = query(collection(db, "posts"), orderBy("createdAt", "desc"));
+      unsubscribePosts = onSnapshot(
+        postsQ,
+        (snapshot) => {
+          currentPosts = snapshot.docs.map((d) => ({ id: d.id, data: d.data() }));
+          renderPosts(currentPosts);
+        },
+        (err) => {
+          if (isRedirecting || isAbortError(err)) return;
+          postsFeed.innerHTML = `<div class="empty-state">Could not load posts (${err?.code || "permission-denied"}).</div>`;
+        }
+      );
+
+      const msgsQ = query(collection(db, "messages"), orderBy("createdAt", "desc"));
+      unsubscribeMessages = onSnapshot(
+        msgsQ,
+        (snapshot) => renderMessages(snapshot),
+        (err) => {
+          if (isRedirecting || isAbortError(err)) return;
+          messagesListEl.innerHTML = `<div class="empty-state">Could not load messages (${err?.code || "permission-denied"}).</div>`;
+        }
+      );
+    };
+
+    async function findUserByIdentifier(rawId) {
+      const target = rawId.trim().toLowerCase();
+      const snap = await getDocs(collection(db, "users"));
+      const users = snap.docs.map((d, idx) => ({ index: idx + 1, id: d.id, ...d.data() }));
+
+      const numericIndex = Number(target);
+      if (Number.isInteger(numericIndex) && numericIndex >= 1 && numericIndex <= users.length) {
+        return users[numericIndex - 1];
+      }
+
+      return (
+        users.find((u) => (u.uid || "").toLowerCase() === target) ||
+        users.find((u) => (u.email || "").toLowerCase() === target) ||
+        users.find((u) => (u.displayName || "").toLowerCase() === target) ||
+        users.find((u) => (u.email || "").toLowerCase().split("@")[0] === target) ||
+        null
+      );
+    }
+
+    async function findAIUserByIdentifier(rawId) {
+      const target = rawId.trim().toLowerCase();
+      const snap = await getDocs(collection(db, "ai_users"));
+      const aiUsers = snap.docs.map((d, idx) => ({ index: idx + 1, id: d.id, ...d.data() }));
+
+      const numericIndex = Number(target);
+      if (Number.isInteger(numericIndex) && numericIndex >= 1 && numericIndex <= aiUsers.length) {
+        return aiUsers[numericIndex - 1];
+      }
+
+      return (
+        aiUsers.find((u) => (u.name || "").toLowerCase() === target) ||
+        aiUsers.find((u) => (u.id || "").toLowerCase() === target) ||
+        null
+      );
+    }
+
+    function resolvePostByIdentifier(rawId) {
+      const target = rawId.trim();
+      const num = Number(target);
+      if (Number.isInteger(num) && num >= 1 && num <= currentPosts.length) {
+        return { index: num, post: currentPosts[num - 1] };
+      }
+      const foundIdx = currentPosts.findIndex((p) => p.id === target);
+      if (foundIdx !== -1) {
+        return { index: foundIdx + 1, post: currentPosts[foundIdx] };
+      }
+      return null;
+    }
+
+    async function generateAIReply(aiUser, promptText) {
+      const apiEndpoint = (aiUser.ai_api || "").trim();
+      const modelName = GEMINI_4_HYDROGEN_MODEL;
+
+      if (/^https?:\/\//i.test(apiEndpoint)) {
+        try {
+          const isGeminiEndpoint = apiEndpoint.includes("generativelanguage.googleapis.com");
+          const targetUrl = isGeminiEndpoint
+            ? `${apiEndpoint.replace(/\/+$/, "")}/models/${modelName}:generateContent`
+            : apiEndpoint;
+
+          const payload = isGeminiEndpoint
+            ? {
+                systemInstruction: {
+                  parts: [{ text: `You are ${aiUser.name}, an AI survival guide, Q&A assistant, and moderator on Ripor using ${modelName}. Answer questions clearly.` }]
+                },
+                contents: [{ parts: [{ text: promptText }] }]
+              }
+            : {
+                model: modelName,
+                messages: [
+                  { role: "system", content: `You are ${aiUser.name}, an AI assistant on Ripor using ${modelName}.` },
+                  { role: "user", content: promptText }
+                ]
+              };
+
+          const res = await fetch(targetUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          if (res.ok) {
+            const json = await res.json();
+            const geminiText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+            const content =
+              geminiText ||
+              json?.choices?.[0]?.message?.content ||
+              json?.output_text ||
+              json?.reply;
+            if (content) return String(content).trim();
+          }
+        } catch (_) {}
+      }
+
+      if (/survival|shelter|fire|water|wilderness/i.test(promptText)) {
+        const tip = SURVIVAL_TIPS[Math.floor(Math.random() * SURVIVAL_TIPS.length)];
+        return `[${aiUser.name} · Survival Assistant]: ${tip}`;
+      }
+
+      return `[${aiUser.name} · ${modelName}]: "${promptText}"`;
+    }
+
+    async function checkAutoModerationAndMentions(text, authorUserId, authorName, targetType = "post") {
+      const lowerText = text.toLowerCase();
+
+      const containsBadWord = BAD_WORDS.some((word) => lowerText.includes(word));
+      if (containsBadWord && authorUserId) {
+        try {
+          await updateDoc(doc(db, "users", authorUserId), { banned: true, role: "banned" });
+          const snap = await getDocs(collection(db, "ai_users"));
+          const modAI = !snap.empty ? snap.docs[0].data().name : "AI Sentinel";
+
+          const warnMsg = `[AI Auto-Mod] User ${authorName} was automatically banned for violating content rules in a ${targetType}.`;
+          if (targetType === "post") {
+            await addDoc(collection(db, "posts"), {
+              content: warnMsg,
+              authorId: "system:automod",
+              authorEmail: "",
+              authorName: modAI,
+              isAI: true,
+              aiModel: GEMINI_4_HYDROGEN_MODEL,
+              createdAt: serverTimestamp()
+            });
+          }
+        } catch (e) {
+          console.error("Auto mod ban error:", e);
+        }
+        return true;
+      }
+
+      const snap = await getDocs(collection(db, "ai_users"));
+      if (!snap.empty) {
+        const aiUsers = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        for (const aiUser of aiUsers) {
+          const mentionRegex = new RegExp(`@${aiUser.name}\\b`, "i");
+          if (mentionRegex.test(text)) {
+            const promptForAI = `User "${authorName}" asked/mentioned you: "${text}". Answer their question or give advice clearly.`;
+            const reply = await generateAIReply(aiUser, promptForAI);
+
+            if (targetType === "post") {
+              await addDoc(collection(db, "posts"), {
+                content: reply,
+                authorId: `ai:${aiUser.id}`,
+                authorEmail: "",
+                authorName: aiUser.name,
+                isAI: true,
+                aiModel: GEMINI_4_HYDROGEN_MODEL,
+                createdAt: serverTimestamp()
+              });
+            } else {
+              await addDoc(collection(db, "messages"), {
+                text: reply,
+                senderId: `ai:${aiUser.id}`,
+                senderEmail: "",
+                senderName: aiUser.name,
+                isAI: true,
+                aiModel: GEMINI_4_HYDROGEN_MODEL,
+                createdAt: serverTimestamp()
+              });
+            }
+          }
+        }
+      }
+      return false;
+    }
+
+    async function runCommand(rawCmd) {
+      const parts = rawCmd.trim().split(/\s+/);
+      const cmd = (parts[0] || "").toLowerCase();
+
+      if (cmd === "$get") {
+        const arg = (parts[1] || "").trim();
+        if (!arg) return logConsole("Usage: $get user-{id} | $get post-{id} | $get version | $get appeals | $get ai", "err");
+
+        if (arg.toLowerCase() === "version") {
+          return logConsole(`Ripor version: ${APP_VERSION} (AI model: ${GEMINI_4_HYDROGEN_MODEL})`, "ok");
+        }
+
+        if (arg.toLowerCase() === "ai") {
+          const snap = await getDocs(collection(db, "ai_users"));
+          if (snap.empty) return logConsole("No AI dummy users created yet.", "ok");
+          snap.forEach((d, idx) => {
+            const data = d.data();
+            logConsole(`AI [#${idx + 1}]: name="${data.name}", ai_model="${GEMINI_4_HYDROGEN_MODEL}", ai_api="${data.ai_api}"`, "info");
+          });
+          return;
+        }
+
+        if (arg.toLowerCase() === "appeals") {
+          const snap = await getDocs(collection(db, "appeals"));
+          if (snap.empty) return logConsole("No pending ban appeals found.", "ok");
+          snap.forEach((d) => {
+            const data = d.data();
+            logConsole(`Appeal from ${data.userEmail} (${data.userId}): "${data.reason}" [Status: ${data.status || 'pending'}]`, "info");
+          });
+          return;
+        }
+
+        if (arg.toLowerCase().startsWith("user-")) {
+          const userId = arg.slice(5);
+          const found = await findUserByIdentifier(userId);
+          if (!found) return logConsole(`User not found for "${userId}".`, "err");
+
+          const dispName = getFormattedAuthor(found.email, found.displayName);
+          return logConsole(
+            `User [#${found.index}]: name="${dispName}", email=${found.email || "N/A"}, uid=${found.uid || found.id}, role=${found.role || "normal"}, banned=${Boolean(found.banned)}`,
+            "ok"
+          );
+        }
+
+        if (arg.toLowerCase().startsWith("post-")) {
+          const postId = arg.slice(5);
+          const resolved = resolvePostByIdentifier(postId);
+          if (!resolved) return logConsole(`Post not found for "${postId}".`, "err");
+          const { index, post } = resolved;
+          const authorStr = getFormattedAuthor(post.data.authorEmail, post.data.authorName, Boolean(post.data.isAI));
+          return logConsole(`Post #${index} (${post.id}) by ${authorStr}: "${post.data.content || ""}"`, "ok");
+        }
+
+        return logConsole(`Unknown $get target "${arg}".`, "err");
+      }
+
+      if (cmd === "$del") {
+        const arg = (parts[1] || "").trim();
+        if (!arg) return logConsole("Usage: $del user-{id} | $del post-{id}", "err");
+
+        if (arg.toLowerCase().startsWith("user-")) {
+          if (!canBanUsers(userRole)) return logConsole("Permission denied: only 'admin' can ban users.", "err");
+          const userId = arg.slice(5);
+          const found = await findUserByIdentifier(userId);
+          if (!found) return logConsole(`User not found for "${userId}".`, "err");
+
+          await updateDoc(doc(db, "users", found.id), { banned: true, role: "banned" });
+          return logConsole(`Banned user ${getFormattedAuthor(found.email, found.displayName)} (${found.email}).`, "ok");
+        }
+
+        if (arg.toLowerCase().startsWith("post-")) {
+          if (!canDeletePosts(userRole)) return logConsole("Permission denied: requires 'admin' or 'support' role.", "err");
+          const postId = arg.slice(5);
+          const resolved = resolvePostByIdentifier(postId);
+          if (!resolved) return logConsole(`Post not found for "${postId}".`, "err");
+
+          await deleteDoc(doc(db, "posts", resolved.post.id));
+          return logConsole(`Deleted post #${resolved.index} (${resolved.post.id}).`, "ok");
+        }
+
+        return logConsole(`Unknown $del target "${arg}".`, "err");
+      }
+
+      if (cmd === "$role") {
+        if (!canSetRoles(userRole)) return logConsole("Permission denied: requires 'admin' or 'roleset' role.", "err");
+        const targetArg = (parts[1] || "").trim();
+        const nextRole = (parts[2] || "").trim().toLowerCase();
+
+        if (!targetArg.toLowerCase().startsWith("user-") || !VALID_ROLES.includes(nextRole)) {
+          return logConsole(`Usage: $role user-{id} <${VALID_ROLES.join("|")}>`, "err");
+        }
+
+        const userId = targetArg.slice(5);
+        const found = await findUserByIdentifier(userId);
+        if (!found) return logConsole(`User not found for "${userId}".`, "err");
+
+        await updateDoc(doc(db, "users", found.id), { role: nextRole, banned: false });
+        return logConsole(`Updated ${getFormattedAuthor(found.email, found.displayName)} role to "${nextRole}".`, "ok");
+      }
+
+      if (cmd === "$ai") {
+        if (!canUseAI(userRole)) {
+          return logConsole("Permission denied: AI commands require admin/support/roleset access.", "err");
+        }
+
+        const sub = (parts[1] || "").trim();
+
+        if (sub.toLowerCase() === "survival") {
+          const targetArg = (parts[2] || "").trim();
+          if (targetArg.toLowerCase().startsWith("post-")) {
+            const aiId = targetArg.slice(5).trim();
+            const aiUser = await findAIUserByIdentifier(aiId);
+            if (!aiUser) return logConsole(`AI user not found for "${aiId}".`, "err");
+
+            const tip = SURVIVAL_TIPS[Math.floor(Math.random() * SURVIVAL_TIPS.length)];
+            await addDoc(collection(db, "posts"), {
+              content: `[Survival Tip]: ${tip}`,
+              authorId: `ai:${aiUser.id}`,
+              authorEmail: "",
+              authorName: aiUser.name,
+              isAI: true,
+              aiModel: GEMINI_4_HYDROGEN_MODEL,
+              createdAt: serverTimestamp()
+            });
+            return logConsole(`AI "${aiUser.name}" posted a survival guide.`, "ok");
+          }
+        }
+
+        if (sub.toLowerCase() === "random") {
+          const targetArg = (parts[2] || "").trim();
+          const randomPrompt = RANDOM_PROMPTS[Math.floor(Math.random() * RANDOM_PROMPTS.length)];
+
+          if (targetArg.toLowerCase().startsWith("post-")) {
+            const aiId = targetArg.slice(5).trim();
+            const aiUser = await findAIUserByIdentifier(aiId);
+            if (!aiUser) return logConsole(`AI user not found for "${aiId}".`, "err");
+
+            const reply = await generateAIReply(aiUser, randomPrompt);
+            await addDoc(collection(db, "posts"), {
+              content: reply,
+              authorId: `ai:${aiUser.id}`,
+              authorEmail: "",
+              authorName: aiUser.name,
+              isAI: true,
+              aiModel: GEMINI_4_HYDROGEN_MODEL,
+              createdAt: serverTimestamp()
+            });
+            return logConsole(`AI "${aiUser.name}" posted with a random prompt.`, "ok");
+          }
+
+          if (targetArg.toLowerCase().startsWith("msg-")) {
+            const aiId = targetArg.slice(4).trim();
+            const aiUser = await findAIUserByIdentifier(aiId);
+            if (!aiUser) return logConsole(`AI user not found for "${aiId}".`, "err");
+
+            const reply = await generateAIReply(aiUser, randomPrompt);
+            await addDoc(collection(db, "messages"), {
+              text: reply,
+              senderId: `ai:${aiUser.id}`,
+              senderEmail: "",
+              senderName: aiUser.name,
+              isAI: true,
+              aiModel: GEMINI_4_HYDROGEN_MODEL,
+              createdAt: serverTimestamp()
+            });
+            return logConsole(`AI "${aiUser.name}" messaged with a random prompt.`, "ok");
+          }
+        }
+
+        if (sub.toLowerCase().startsWith("user-")) {
+          const aiName = sub.slice(5).trim();
+          const aiApi = (parts[2] || "").trim();
+
+          if (!aiName || !aiApi) {
+            return logConsole("Usage: $ai user-{name} <ai_api> [gemini-4-hydrogen]", "err");
+          }
+
+          const docRef = await addDoc(collection(db, "ai_users"), {
+            name: aiName,
+            ai_api: aiApi,
+            ai_model: GEMINI_4_HYDROGEN_MODEL,
+            isAI: true,
+            createdBy: currentUser.uid,
+            createdAt: serverTimestamp()
+          });
+
+          return logConsole(`Created AI dummy user "${aiName}" (id: ${docRef.id}, model: ${GEMINI_4_HYDROGEN_MODEL}).`, "ok");
+        }
+
+        if (sub.toLowerCase().startsWith("post-")) {
+          const aiId = sub.slice(5).trim();
+          const promptText = parts.slice(2).join(" ").trim();
+          if (!aiId || !promptText) return logConsole("Usage: $ai post-{id} <prompt>", "err");
+
+          const aiUser = await findAIUserByIdentifier(aiId);
+          if (!aiUser) return logConsole(`AI user not found for "${aiId}".`, "err");
+
+          const reply = await generateAIReply(aiUser, promptText);
+          await addDoc(collection(db, "posts"), {
+            content: reply,
+            authorId: `ai:${aiUser.id}`,
+            authorEmail: "",
+            authorName: aiUser.name,
+            isAI: true,
+            aiModel: GEMINI_4_HYDROGEN_MODEL,
+            createdAt: serverTimestamp()
+          });
+
+          return logConsole(`AI "${aiUser.name}" published a post.`, "ok");
+        }
+
+        if (sub.toLowerCase().startsWith("msg-")) {
+          const aiId = sub.slice(4).trim();
+          const promptText = parts.slice(2).join(" ").trim();
+          if (!aiId || !promptText) return logConsole("Usage: $ai msg-{id} <prompt>", "err");
+
+          const aiUser = await findAIUserByIdentifier(aiId);
+          if (!aiUser) return logConsole(`AI user not found for "${aiId}".`, "err");
+
+          const reply = await generateAIReply(aiUser, promptText);
+          await addDoc(collection(db, "messages"), {
+            text: reply,
+            senderId: `ai:${aiUser.id}`,
+            senderEmail: "",
+            senderName: aiUser.name,
+            isAI: true,
+            aiModel: GEMINI_4_HYDROGEN_MODEL,
+            createdAt: serverTimestamp()
+          });
+
+          return logConsole(`AI "${aiUser.name}" sent a message.`, "ok");
+        }
+
+        return logConsole(`Unknown $ai subcommand "${sub}".`, "err");
+      }
+
+      return logConsole(`Unknown command "${rawCmd}".`, "err");
+    }
+
+    consoleForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const commandText = consoleInput.value.trim();
+      if (!commandText) return;
+      logConsole(`> ${commandText}`, "info");
+      consoleInput.value = "";
+      try {
+        await runCommand(commandText);
+      } catch (err) {
+        if (!isAbortError(err)) logConsole(`Command error: ${err?.message || ""}`, "err");
+      }
+    });
+
+    nameForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser || isBanned) return;
+
+      const newName = nameInput.value.trim();
+      if (!newName) return;
+
+      const isMainAdmin = (currentUser.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+      const finalName = isMainAdmin ? "Ripor" : newName;
+
+      try {
+        await updateDoc(doc(db, "users", currentUser.uid), { displayName: finalName });
+        userDisplayName = finalName;
+        nameInput.value = finalName;
+        renderAccountBadge(currentUser.email, userDisplayName, userRole);
+        alert("Display name updated successfully!");
+      } catch (err) {
+        showError("Failed to update display name.");
+      }
+    });
+
+    appealForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const reason = appealInput.value.trim();
+      if (!reason) return;
+
+      try {
+        await addDoc(collection(db, "appeals"), {
+          userId: currentUser.uid,
+          userEmail: currentUser.email,
+          targetAdmin: ADMIN_EMAIL,
+          reason,
+          status: "pending",
+          createdAt: serverTimestamp()
+        });
+        alert("Ban appeal sent to Ripor (reldaxian@ripor.com).");
+        appealInput.value = "";
+      } catch (err) {
+        alert("Failed to submit ban appeal.");
+      }
+    });
+
+    function renderAccountBadge(email, displayName, role) {
+      userEmailEl.innerHTML = "";
+      const shownName = getFormattedAuthor(email, displayName, false);
+      userEmailEl.appendChild(document.createTextNode(shownName));
+
+      const tag = document.createElement("span");
+      tag.className = `role-tag role-${role}`;
+      const labels = {
+        admin: "ADMIN",
+        support: "SUPPORT (50%)",
+        roleset: "ROLESET",
+        normal: "NORMAL"
+      };
+      tag.textContent = labels[role] || "NORMAL";
+      userEmailEl.appendChild(tag);
+    }
+
+    async function loadUserRole(user) {
+      const email = (user.email || "").toLowerCase();
+      const isMainAdmin = email === ADMIN_EMAIL.toLowerCase();
+      const defaultRole = isMainAdmin ? "admin" : "normal";
+
+      userRole = defaultRole;
+      userDisplayName = isMainAdmin ? "Ripor" : (user.displayName || email.split("@")[0]);
+      isBanned = false;
+
+      try {
+        const userRef = doc(db, "users", user.uid);
+        const userSnap = await getDoc(userRef);
+
+        if (userSnap.exists()) {
+          const data = userSnap.data();
+          isBanned = Boolean(data.banned) || data.role === "banned";
+          userRole = isMainAdmin ? "admin" : (VALID_ROLES.includes(data.role) ? data.role : "normal");
+          userDisplayName = isMainAdmin ? "Ripor" : (data.displayName || userDisplayName);
+        } else {
+          await setDoc(userRef, {
+            uid: user.uid,
+            email,
+            displayName: userDisplayName,
+            role: defaultRole,
+            banned: false
+          }, { merge: true });
+        }
+      } catch (err) {
+        if (!isAbortError(err)) {
+          showError(`Role check (${err?.code || "error"}): ${err?.message || "Using default role."}`);
+        }
+      }
+
+      nameInput.value = userDisplayName;
+      renderAccountBadge(user.email, userDisplayName, userRole);
+
+      if (isBanned) {
+        stopBytebeat();
+        postBox.style.display = "none";
+        profileBox.style.display = "none";
+        messagesBox.style.display = "none";
+        adminConsoleEl.style.display = "none";
+        bannedBox.style.display = "block";
+        return;
+      }
+
+      bannedBox.style.display = "none";
+      postBox.style.display = "block";
+      profileBox.style.display = "flex";
+      messagesBox.style.display = "block";
+      postBtn.disabled = false;
+      msgBtn.disabled = false;
+      adminConsoleEl.style.display = canOpenConsole(userRole) ? "block" : "none";
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        stopBytebeat();
+        if (unsubscribePosts) {
+          unsubscribePosts();
+          unsubscribePosts = null;
+        }
+        if (unsubscribeMessages) {
+          unsubscribeMessages();
+          unsubscribeMessages = null;
+        }
+        postBtn.disabled = true;
+        msgBtn.disabled = true;
+        if (!isRedirecting) {
+          isRedirecting = true;
+          window.location.replace("login.html");
+        }
+        return;
+      }
+
+      currentUser = user;
+      await loadUserRole(user);
+      startListeners();
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      try {
+        stopBytebeat();
+        isRedirecting = true;
+        if (unsubscribePosts) {
+          unsubscribePosts();
+          unsubscribePosts = null;
+        }
+        if (unsubscribeMessages) {
+          unsubscribeMessages();
+          unsubscribeMessages = null;
+        }
+        await signOut(auth);
+        window.location.replace("login.html");
+      } catch (err) {
+        isRedirecting = false;
+        if (!isAbortError(err)) showError("Failed to sign out.");
+      }
+    });
+
+    postForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideError();
+
+      if (!currentUser || isBanned) {
+        showError("You cannot publish posts with this account.");
+        return;
+      }
+
+      const content = postInput.value.trim();
+      if (!content) return showError("Post content cannot be empty.");
+
+      postBtn.disabled = true;
+      try {
+        const wasModerated = await checkAutoModerationAndMentions(content, currentUser.uid, userDisplayName, "post");
+        if (!wasModerated) {
+          await addDoc(collection(db, "posts"), {
+            content,
+            authorId: currentUser.uid,
+            authorEmail: currentUser.email || "User",
+            authorName: userDisplayName,
+            isAI: false,
+            createdAt: serverTimestamp()
+          });
+        }
+        postInput.value = "";
+      } catch (err) {
+        if (!isAbortError(err)) showError(`Failed to publish post: ${err?.message || ""}`);
+      } finally {
+        if (!isBanned) postBtn.disabled = false;
+      }
+    });
+
+    msgForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideError();
+
+      if (!currentUser || isBanned) {
+        showError("You cannot send messages with this account.");
+        return;
+      }
+
+      const text = msgInput.value.trim();
+      if (!text) return;
+
+      msgBtn.disabled = true;
+      try {
+        const wasModerated = await checkAutoModerationAndMentions(text, currentUser.uid, userDisplayName, "message");
+        if (!wasModerated) {
+          await addDoc(collection(db, "messages"), {
+            text,
+            senderId: currentUser.uid,
+            senderEmail: currentUser.email || "User",
+            senderName: userDisplayName,
+            isAI: false,
+            createdAt: serverTimestamp()
+          });
+        }
+        msgInput.value = "";
+      } catch (err) {
+        if (!isAbortError(err)) showError(`Failed to send message: ${err?.message || ""}`);
+      } finally {
+        if (!isBanned) msgBtn.disabled = false;
+      }
+    });
+    homeInstallBtn.addEventListener("click", () => {
+  try {
+    const entry = decodeRpiFromTokenOrRegistry(homeInstallRpi.value);
+    if (entry.kind === "SET-RPI") {
+      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(entry.payload));
+      applyRiporSettings();
+    }
+    homeInstallStatus.style.color = "#16a34a";
+    homeInstallStatus.textContent = `Installed ${entry.kind} (${entry.key}).`;
+  } catch (err) {
+    homeInstallStatus.style.color = "#dc2626";
+    homeInstallStatus.textContent = err?.message || "Invalid RPI.";
+  }
+});
+  </script>
+</body>
+
+</html>
